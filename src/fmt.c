@@ -35,45 +35,45 @@ struct FMT {
 	FILE * fp;
 };
 
-struct FMT * init_fmt();
+static inline struct FMT * init_fmt();
 
 /*		FORMAT FUNCTIONS	*/
 
-char * fmt_llong(long long int, struct FMT *);
-char * fmt_ullong(unsigned long long int, struct FMT *);
+static char * fmt_llong(long long int, struct FMT *);
+static char * fmt_ullong(unsigned long long int, struct FMT *);
 
-char * fmt_hex(unsigned long int, struct FMT *);
-char * fmt_double(double, struct FMT *);
-char * fmt_ptr(void *, struct FMT *);
+static char * fmt_hex(unsigned long int, struct FMT *);
+static char * fmt_double(double, struct FMT *);
+static char * fmt_ptr(void *, struct FMT *);
 
-char * fmt_str(char *);
+static char * fmt_str(char *);
 
-char * f(struct FMT *);
+static char * f(struct FMT *);
 
 /*		PRINT FUNCTIONS		*/
 
-void p_llong(long long int, struct FMT *);
-void p_ullong(unsigned long long int, struct FMT *);
+static void p_llong(long long int, struct FMT *);
+static void p_ullong(unsigned long long int, struct FMT *);
 
-void p_hex(unsigned long int, struct FMT *);
-void p_double(double, struct FMT *);
-void p_str(char *, FILE *);
-void p_ptr(void *, struct FMT *);
+static void p_hex(unsigned long int, struct FMT *);
+static void p_double(double, struct FMT *);
+static void p_str(char *, FILE *);
+static void p_ptr(void *, struct FMT *);
 
-void p(struct FMT *);
+static void p(struct FMT *);
 
 /*		OTHER		*/
 
-int parse(const char *, unsigned int *, struct FMT *);
-unsigned int parse_uint(const char *, unsigned int *);
+static int parse(const char *, unsigned int *, struct FMT *);
+static unsigned int parse_uint(const char *, unsigned int *);
 
-void pop_arg(struct FMT *, va_list);
-int _print(const char *, va_list, FILE *);
+static void pop_arg(struct FMT *, va_list);
+static int _print(const char *, va_list, FILE *);
 
-unsigned int len(const char *);
-int concat(char *, char *, unsigned int);
+static unsigned int len(const char *);
+static int concat(char *, char *, unsigned int);
 
-const char * type_to_str(unsigned int);
+static inline const char * type_to_str(unsigned int);
 
 #ifdef _DEBUG
 char * fmt_to_str(struct FMT *);
@@ -82,7 +82,7 @@ char * fmt_to_str(struct FMT *);
 
 const char hex_digits[] = "0123456789ABCDEF";
 
-char * fmt_llong(long long int val, struct FMT * fmt) {
+static char * fmt_llong(long long int val, struct FMT * fmt) {
 	char is_neg = val < 0, length = 1 + (is_neg | fmt->show_sign);
 	
 	if (is_neg) { val = -val; }
@@ -109,7 +109,7 @@ char * fmt_llong(long long int val, struct FMT * fmt) {
 	return buf;
 }
 
-char * fmt_ullong(unsigned long long int val, struct FMT * fmt) {
+static char * fmt_ullong(unsigned long long int val, struct FMT * fmt) {
 	long long unsigned int list = val;
 	unsigned int length = 1;
 
@@ -126,7 +126,7 @@ char * fmt_ullong(unsigned long long int val, struct FMT * fmt) {
 	return buf;
 }
 
-char * fmt_hex(unsigned long int val, struct FMT * fmt) {
+static char * fmt_hex(unsigned long int val, struct FMT * fmt) {
 	unsigned long int list = val, length = 3;
 	while (list >>= 4) ++length;
 	char * buf = malloc(sizeof(char) * (length + 1));
@@ -142,13 +142,13 @@ char * fmt_hex(unsigned long int val, struct FMT * fmt) {
 	return buf;
 } 
 
-char * fmt_double(double val, struct FMT * fmt) { 
+static char * fmt_double(double val, struct FMT * fmt) { 
 	char * buf = NULL;
     asprintf(&buf, "%f%n", val, &fmt->str_length);
 	return buf;
 }
 
-char * fmt_ptr(void * val, struct FMT * fmt) {
+static char * fmt_ptr(void * val, struct FMT * fmt) {
 	// printf("%p\n", val);
 	if (val == NULL) {
 		fmt->str_length = 6;
@@ -158,7 +158,7 @@ char * fmt_ptr(void * val, struct FMT * fmt) {
 	}
 }
 
-char * f(struct FMT * fmt) {
+static char * f(struct FMT * fmt) {
 	switch (fmt->type) {
 		case CHAR: {
 						char * buf = malloc(2);
@@ -207,7 +207,7 @@ char * f(struct FMT * fmt) {
 	}
 }
 
-void p_ullong(unsigned long long int val, struct FMT * fmt) {
+static void p_ullong(unsigned long long int val, struct FMT * fmt) {
 	long long unsigned int reversed = 0;
 	char length = 0;
 	do {
@@ -220,7 +220,7 @@ void p_ullong(unsigned long long int val, struct FMT * fmt) {
 	}
 }
 
-void p_llong(long long int val, struct FMT * fmt) {
+static void p_llong(long long int val, struct FMT * fmt) {
 	if (val < 0) {
 		putc('-', fmt->fp);
 		val = -val;
@@ -230,7 +230,7 @@ void p_llong(long long int val, struct FMT * fmt) {
 	p_ullong(val, fmt);
 }
 
-void p_hex(unsigned long int val, struct FMT * fmt) {
+static void p_hex(unsigned long int val, struct FMT * fmt) {
 	unsigned long int list = val;
 	for (char length = 0; list >>= 4; ++length);
 	p_str("0x", fmt->fp);
@@ -239,17 +239,17 @@ void p_hex(unsigned long int val, struct FMT * fmt) {
 	} while (val >>= 4);
 }
 
-void p_double(double val, struct FMT * fmt) {
+static void p_double(double val, struct FMT * fmt) {
 	p_str(fmt_double(val, fmt), fmt->fp);
 }
 
-void p_str(char * val, FILE * fp) {
+static void p_str(char * val, FILE * fp) {
 	if (val != NULL) {
 		fputs(val, fp);
 	}
 }
 
-void p_ptr(void * val, struct FMT * fmt) {
+static void p_ptr(void * val, struct FMT * fmt) {
 	if (val == NULL) {
 		p_str("(NULL)", fmt->fp);
 	} else {
@@ -258,7 +258,7 @@ void p_ptr(void * val, struct FMT * fmt) {
 
 }
 
-void p(struct FMT * fmt) {	
+static void p(struct FMT * fmt) {	
 	switch (fmt->type) {
 		case CHAR:		putc(fmt->i, fmt->fp); break;
 		case BOOL:		p_str(fmt->i ? "true" : "false", fmt->fp); break;
@@ -282,7 +282,7 @@ void p(struct FMT * fmt) {
 	}
 }
 
-unsigned int parse_uint(const char * format, unsigned int * index) {
+static unsigned int parse_uint(const char * format, unsigned int * index) {
 	char c;
 	for (unsigned int num = 0, i = *index - 1; (c = format[i]); i++) {
 		if ('0' <= c && c <= '9') {
@@ -295,7 +295,7 @@ unsigned int parse_uint(const char * format, unsigned int * index) {
 	return 0;
 }
 
-void pop_arg(struct FMT * fmt, va_list list) {
+static void pop_arg(struct FMT * fmt, va_list list) {
 	
 	switch (fmt->type) {
 		case CHAR:		fmt->i = (char) va_arg(list, int); break;
@@ -320,7 +320,7 @@ void pop_arg(struct FMT * fmt, va_list list) {
 
 }
 
-int parse(const char * format, unsigned int * i, struct FMT * fmt) {
+static int parse(const char * format, unsigned int * i, struct FMT * fmt) {
 	char c;
 	while ((c = format[(*i)++]) != '}') {
 		if(c == EOF) {
@@ -384,8 +384,7 @@ int parse(const char * format, unsigned int * i, struct FMT * fmt) {
 	return 1;
 }
 
-int _print(const char * format, va_list list, FILE * fp) {
-	
+static int _print(const char * format, va_list list, FILE * fp) {
 	unsigned int i = 0, stop_mode = 0;
 	char c;
 	while ((c = format[i++])) {
@@ -466,7 +465,6 @@ int writef(FILE * out, const char * format, ...) {
 }
 
 char * format(const char * format, ...) {
-
 	unsigned int size = len(format), buf_index = 0, stop_mode = 0;
 	char * buf = malloc(size * sizeof(char));
 	char c;
@@ -592,15 +590,14 @@ char * format(const char * format, ...) {
 }
 
 
-struct FMT * init_fmt() {
-
+static struct FMT * init_fmt() {
 	struct FMT * fmt = calloc(1, sizeof(struct FMT));
 	fmt->count = 1;
 
 	return fmt;
 }
 
-unsigned int len(const char * str) {
+static unsigned int len(const char * str) {
 	unsigned int length = 1;
 	for (unsigned int i = 0; str[i]; ++i) {
 		if (str[i] == '{') {
@@ -613,7 +610,7 @@ unsigned int len(const char * str) {
 	return length;
 }
 
-int concat(char * dest, char * src, unsigned int dest_length) {
+static int concat(char * dest, char * src, unsigned int dest_length) {
 	unsigned int i = 0;
 	if (src != NULL) {
 		while (src[i]) {
@@ -624,7 +621,7 @@ int concat(char * dest, char * src, unsigned int dest_length) {
 	return i;
 }
 
-const char * type_to_str(unsigned int type) {
+static inline const char * type_to_str(unsigned int type) {
 	switch (type) {
 		case INT: return "INT";
 		case LONG: return "LONG INT"; 
@@ -644,7 +641,7 @@ const char * type_to_str(unsigned int type) {
 }
 
 #ifdef _DEBUG
-char * fmt_to_str(struct FMT * fmt) {
+static char * fmt_to_str(struct FMT * fmt) {
 
 	const char * template = "<i='%li', d='%Lf', ptr='%p', count='%i', type='%s', hex='%d', repeat='%d', var_len='%d', pointer='%d'>";
 	const char * type = type_to_str(fmt->type);
